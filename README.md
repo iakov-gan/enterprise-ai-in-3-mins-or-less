@@ -17,5 +17,6 @@ Short vertical explainers on enterprise AI architecture: agents, AI gateways, id
 | 9 | Who can see your agent's traces? |
 | 10 | Evaluations: tests for agents |
 | 11 | Prompt injection for agents with tools |
+| 12 | 12 things to check on your agentic AI bill |
 
 Videos are early drafts and will be replaced with final renders.
