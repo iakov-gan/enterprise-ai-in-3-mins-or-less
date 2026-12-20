@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Enterprise AI in 3 mins or less</title>
+<meta name="description" content="Short architecture explainers on enterprise AI: agents, gateways, identity, governance, security and evaluations. Each one under 3 minutes.">
+<meta property="og:title" content="Enterprise AI in 3 mins or less">
+<meta property="og:description" content="Short architecture explainers on enterprise AI. Each one under 3 minutes.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="posters/what-is-an-agent.jpg">
+<meta name="theme-color" content="#2E3440">
+<style>
+  :root{
+    --bg:#2E3440; --bg2:#3B4252; --bg3:#434C5E; --line:#4C566A;
+    --fg:#ECEFF4; --fg2:#D8DEE9; --muted:#A3ACBD;
+    --frost:#88C0D0; --frost2:#81A1C1; --green:#A3BE8C; --red:#BF616A;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);
+    font-family:"Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;overflow:hidden}
+  a{color:var(--frost)}
+  button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+
+  /* top bar */
+  .top{position:fixed;inset:0 0 auto 0;z-index:20;display:flex;align-items:center;gap:12px;
+    padding:calc(env(safe-area-inset-top) + 10px) 16px 10px;
+    background:linear-gradient(to bottom,rgba(46,52,64,.92),rgba(46,52,64,0));pointer-events:none}
+  .top > *{pointer-events:auto}
+  .brand{font-weight:700;letter-spacing:.2px;font-size:16px;line-height:1.1}
+  .brand small{display:block;font-weight:500;color:var(--muted);font-size:12px;margin-top:2px}
+  .logo{width:34px;height:34px;border-radius:9px;background:var(--bg3);display:grid;place-items:center;
+    border:1px solid var(--line);font-weight:800;color:var(--frost);font-size:13px;flex:none}
+  .top .spacer{flex:1}
+  .pill{border:1px solid var(--line);background:rgba(59,66,82,.85);border-radius:999px;padding:7px 12px;font-size:13px;
+    display:inline-flex;align-items:center;gap:6px}
+  .pill:hover{border-color:var(--frost2)}
+
+  /* feed */
+  .feed{height:100dvh;overflow-y:scroll;scroll-snap-type:y mandatory;scrollbar-width:none;overscroll-behavior:contain}
+  .feed::-webkit-scrollbar{display:none}
+  .short{height:100dvh;scroll-snap-align:start;scroll-snap-stop:always;display:grid;place-items:center;position:relative}
+  .frame{position:relative;height:100dvh;aspect-ratio:9/16;max-width:100vw;background:#000;overflow:hidden}
+  @media (min-width:700px){
+    .frame{height:calc(100dvh - 32px);border-radius:16px;box-shadow:0 10px 40px rgba(0,0,0,.45);border:1px solid var(--line)}
+  }
+  video{width:100%;height:100%;object-fit:contain;display:block;background:#000}
+  .tap{position:absolute;inset:0;z-index:2}
+  .paused-icon{position:absolute;inset:0;display:grid;place-items:center;z-index:3;pointer-events:none;opacity:0;transition:opacity .2s}
+  .short.paused .paused-icon{opacity:1}
+  .paused-icon span{width:72px;height:72px;border-radius:50%;background:rgba(46,52,64,.7);display:grid;place-items:center}
+
+  .meta{position:absolute;left:0;right:64px;bottom:0;z-index:4;padding:0 14px calc(env(safe-area-inset-bottom) + 18px);
+    background:linear-gradient(to top,rgba(46,52,64,.95) 30%,rgba(46,52,64,0));padding-top:60px;pointer-events:none}
+  .ep{font-size:12px;color:var(--frost);font-weight:700;letter-spacing:.6px;text-transform:uppercase}
+  .meta h2{margin:4px 0 6px;font-size:18px;line-height:1.2}
+  .meta p{margin:0;font-size:13.5px;line-height:1.35;color:var(--fg2)}
+  .tags{margin-top:6px;font-size:12.5px;color:var(--frost2)}
+
+  .rail{position:absolute;right:8px;bottom:calc(env(safe-area-inset-bottom) + 24px);z-index:5;display:flex;flex-direction:column;gap:14px;align-items:center}
+  .rail button{width:46px;height:46px;border-radius:50%;background:rgba(59,66,82,.85);border:1px solid var(--line);display:grid;place-items:center}
+  .rail button:hover{border-color:var(--frost2)}
+  .rail .lbl{font-size:11px;color:var(--fg2);text-align:center;margin-top:-8px}
+  svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+  .progress{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(76,86,106,.6);z-index:6}
+  .progress i{display:block;height:100%;width:0;background:var(--frost)}
+
+  /* desktop nav */
+  .nav{position:fixed;right:20px;top:50%;transform:translateY(-50%);z-index:20;display:none;flex-direction:column;gap:10px}
+  @media (min-width:900px){.nav{display:flex}}
+  .nav button{width:44px;height:44px;border-radius:50%;background:var(--bg2);border:1px solid var(--line);display:grid;place-items:center}
+  .nav button:hover{border-color:var(--frost2)}
+
+  /* sound hint */
+  .hint{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 64px);transform:translateX(-50%);z-index:21;
+    background:var(--frost);color:var(--bg);font-weight:700;font-size:13px;border-radius:999px;padding:8px 14px;
+    box-shadow:0 6px 20px rgba(0,0,0,.35)}
+  .hint[hidden]{display:none}
+
+  /* grid of all episodes */
+  dialog{border:1px solid var(--line);background:var(--bg);color:var(--fg);border-radius:16px;padding:0;
+    width:min(920px,94vw);max-height:88dvh}
+  dialog::backdrop{background:rgba(0,0,0,.6)}
+  .dhead{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;padding:14px;overflow:auto;max-height:calc(88dvh - 60px)}
+  .card{position:relative;border-radius:10px;overflow:hidden;border:1px solid var(--line);aspect-ratio:9/16;background:#000;text-align:left}
+  .card img{width:100%;height:100%;object-fit:cover;display:block;opacity:.85}
+  .card span{position:absolute;left:0;right:0;bottom:0;padding:24px 8px 8px;font-size:12px;line-height:1.25;
+    background:linear-gradient(to top,rgba(46,52,64,.96),rgba(46,52,64,0))}
+  .card b{display:block;color:var(--frost);font-size:11px}
+  .card:hover{border-color:var(--frost2)}
+  .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--bg3);border:1px solid var(--line);
+    padding:8px 14px;border-radius:999px;font-size:13px;z-index:30;opacity:0;transition:opacity .2s;pointer-events:none}
+  .toast.on{opacity:1}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="logo">3m</div>
+  <div class="brand">Enterprise AI<small>in 3 mins or less</small></div>
+  <div class="spacer"></div>
+  <button class="pill" id="allBtn" aria-label="All episodes">
+    <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+    All
+  </button>
+</header>
+
+<div class="hint" id="hint" hidden>Tap 🔊 for sound</div>
+
+<main class="feed" id="feed" aria-label="Episodes"></main>
+
+<nav class="nav" aria-label="Navigate">
+  <button id="prevBtn" aria-label="Previous"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button>
+  <button id="nextBtn" aria-label="Next"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+</nav>
+
+<dialog id="grid">
+  <div class="dhead"><strong>All episodes</strong><button class="pill" id="closeGrid">Close</button></div>
+  <div class="grid" id="gridBody"></div>
+</dialog>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const EPISODES = [
+  {slug:"what-is-an-agent", title:"What is an agent?",
+   desc:"From a single prompt to an always-on agent, built up level by level. Same loop, more power each time.",
+   tags:"#agents #agentloop"},
+  {slug:"where-does-the-agent-live", title:"Where does the agent live?",
+   desc:"Most slides show a user talking to an agent. In production, the agent is one component of a classic app.",
+   tags:"#architecture #agents"},
+  {slug:"ai-gateway", title:"Your LLM needs a gateway",
+   desc:"Resiliency, governance and chargeback in one place: API Management in front of your Foundry models.",
+   tags:"#aigateway #apim #foundry"},
+  {slug:"agent-identity-obo", title:"Whose identity does the agent use?",
+   desc:"Its own identity, on-behalf-of the user, or the user's raw token. Only two of those are OK.",
+   tags:"#identity #entra #onbehalfof"},
+  {slug:"hosted-agents", title:"What is a hosted agent?",
+   desc:"In production an agent is a loop of code. Who runs it: the platform, a hosted container, or you?",
+   tags:"#hostedagents #foundry"},
+  {slug:"one-foundry-or-many", title:"One Foundry or many?",
+   desc:"More accounts don't mean more capacity, and a separate account isn't automatic data isolation.",
+   tags:"#landingzone #foundry #governance"},
+  {slug:"foundry-governance", title:"Governance beyond the gateway",
+   desc:"The gateway governs the calls. Roles, policy and visibility govern everything else.",
+   tags:"#governance #azurepolicy #agent365"},
+  {slug:"security-controls", title:"Security controls at every point",
+   desc:"No single product secures an agent. Nine places to put a control, from the edge to the way out.",
+   tags:"#security #defenseindepth"},
+  {slug:"shared-foundry-observability", title:"Who can see your agent's traces?",
+   desc:"Ten teams, one Foundry. Each team sees its own traces, and the platform team sees them all.",
+   tags:"#observability #opentelemetry"},
+  {slug:"agent-evaluations", title:"Evaluations: tests for agents",
+   desc:"The demo gets you approval. Evaluations keep you in production.",
+   tags:"#evaluations #quality #cicd"},
+  {slug:"prompt-injection", title:"Prompt injection for agents with tools",
+   desc:"The risk isn't only what users type. It's what your agent reads, and what its tools can do.",
+   tags:"#security #promptinjection"},
+];
+
+const feed = document.getElementById('feed');
+const ICON_MUTED = '<svg viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M23 9l-6 6M17 9l6 6"/></svg>';
+const ICON_SOUND = '<svg viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 010 7M19 5a10 10 0 010 14"/></svg>';
+let muted = true;
+
+EPISODES.forEach((e,i) => {
+  const s = document.createElement('section');
+  s.className = 'short paused'; s.id = e.slug; s.dataset.i = i;
+  s.innerHTML = `
+    <div class="frame">
+      <video playsinline muted loop preload="none" poster="posters/${e.slug}.jpg" src="videos/${e.slug}.mp4"></video>
+      <button class="tap" aria-label="Play or pause"></button>
+      <div class="paused-icon"><span><svg viewBox="0 0 24 24" style="width:30px;height:30px"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span></div>
+      <div class="meta">
+        <div class="ep">Episode ${i+1}</div>
+        <h2>${e.title}</h2>
+        <p>${e.desc}</p>
+        <div class="tags">${e.tags}</div>
+      </div>
+      <div class="rail">
+        <button class="snd" aria-label="Sound">${ICON_MUTED}</button>
+        <button class="shr" aria-label="Share"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg></button>
+        <div class="lbl">${i+1}/${EPISODES.length}</div>
+      </div>
+      <div class="progress"><i></i></div>
+    </div>`;
+  feed.appendChild(s);
+});
+
+const shorts = [...document.querySelectorAll('.short')];
+const vid = s => s.querySelector('video');
+let current = null;
+
+function setMutedAll(m){
+  muted = m;
+  shorts.forEach(s => { vid(s).muted = m; s.querySelector('.snd').innerHTML = m ? ICON_MUTED : ICON_SOUND; });
+  document.getElementById('hint').hidden = !m;
+}
+
+function activate(s){
+  if (current === s) return;
+  current = s;
+  shorts.forEach(o => { if (o !== s){ const v = vid(o); v.pause(); o.classList.add('paused'); } });
+  // preload neighbours
+  const i = +s.dataset.i;
+  [i-1,i+1].forEach(j => { if (shorts[j]) vid(shorts[j]).preload = 'metadata'; });
+  const v = vid(s); v.preload = 'auto'; v.muted = muted;
+  v.play().then(() => s.classList.remove('paused')).catch(() => s.classList.add('paused'));
+  history.replaceState(null, '', '#' + s.id);
+}
+
+const io = new IntersectionObserver(entries => {
+  entries.forEach(en => { if (en.isIntersecting && en.intersectionRatio > 0.6) activate(en.target); });
+}, {root: feed, threshold: [0.6]});
+shorts.forEach(s => io.observe(s));
+
+shorts.forEach(s => {
+  const v = vid(s), bar = s.querySelector('.progress i');
+  s.querySelector('.tap').addEventListener('click', () => {
+    if (v.paused){ v.play(); s.classList.remove('paused'); } else { v.pause(); s.classList.add('paused'); }
+  });
+  s.querySelector('.snd').addEventListener('click', () => {
+    setMutedAll(!muted);
+    if (v.paused){ v.play(); s.classList.remove('paused'); }
+  });
+  s.querySelector('.shr').addEventListener('click', async () => {
+    const url = location.origin + location.pathname + '#' + s.id;
+    const title = EPISODES[+s.dataset.i].title;
+    if (navigator.share){ try { await navigator.share({title, url}); return; } catch(_){} }
+    try { await navigator.clipboard.writeText(url); toast('Link copied'); } catch(_){ toast(url); }
+  });
+  v.addEventListener('timeupdate', () => { if (v.duration) bar.style.width = (100 * v.currentTime / v.duration) + '%'; });
+});
+
+function go(d){
+  const i = current ? +current.dataset.i : 0;
+  const t = shorts[Math.max(0, Math.min(shorts.length - 1, i + d))];
+  t.scrollIntoView({behavior:'smooth'});
+}
+document.getElementById('prevBtn').onclick = () => go(-1);
+document.getElementById('nextBtn').onclick = () => go(1);
+document.addEventListener('keydown', e => {
+  if (document.getElementById('grid').open) return;
+  if (['ArrowDown','j','PageDown'].includes(e.key)){ e.preventDefault(); go(1); }
+  if (['ArrowUp','k','PageUp'].includes(e.key)){ e.preventDefault(); go(-1); }
+  if (e.key === 'm') setMutedAll(!muted);
+  if (e.key === ' ' && current){ e.preventDefault(); current.querySelector('.tap').click(); }
+});
+
+// all-episodes grid
+const grid = document.getElementById('grid'), gridBody = document.getElementById('gridBody');
+EPISODES.forEach((e,i) => {
+  const b = document.createElement('button');
+  b.className = 'card';
+  b.innerHTML = `<img loading="lazy" src="posters/${e.slug}.jpg" alt=""><span><b>EP ${i+1}</b>${e.title}</span>`;
+  b.onclick = () => { grid.close(); document.getElementById(e.slug).scrollIntoView(); };
+  gridBody.appendChild(b);
+});
+document.getElementById('allBtn').onclick = () => grid.showModal();
+document.getElementById('closeGrid').onclick = () => grid.close();
+
+function toast(t){ const el = document.getElementById('toast'); el.textContent = t; el.classList.add('on'); setTimeout(() => el.classList.remove('on'), 1800); }
+
+// deep link
+setMutedAll(true);
+const start = location.hash && document.getElementById(location.hash.slice(1));
+if (start) start.scrollIntoView();
+</script>
+</body>
+</html>
