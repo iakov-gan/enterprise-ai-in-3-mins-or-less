@@ -5,10 +5,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Enterprise AI in 3 mins or less</title>
 <meta name="description" content="Short architecture explainers on enterprise AI: agents, gateways, identity, governance, security and evaluations. Each one under 3 minutes.">
+<link rel="canonical" href="https://iakov-gan.github.io/enterprise-ai-in-3-mins-or-less/">
+<meta property="og:site_name" content="Enterprise AI in 3 mins or less">
 <meta property="og:title" content="Enterprise AI in 3 mins or less">
-<meta property="og:description" content="Short architecture explainers on enterprise AI. Each one under 3 minutes.">
+<meta property="og:description" content="Short architecture explainers on enterprise AI: agents, gateways, identity, governance, security and evaluations. Each one under 3 minutes.">
 <meta property="og:type" content="website">
-<meta property="og:image" content="posters/what-is-an-agent.jpg">
+<meta property="og:url" content="https://iakov-gan.github.io/enterprise-ai-in-3-mins-or-less/">
+<meta property="og:image" content="https://iakov-gan.github.io/enterprise-ai-in-3-mins-or-less/cover.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://iakov-gan.github.io/enterprise-ai-in-3-mins-or-less/cover.png">
 <meta name="theme-color" content="#2E3440">
 <style>
   :root{
@@ -226,7 +233,7 @@ shorts.forEach(s => {
     if (v.paused){ v.play(); s.classList.remove('paused'); }
   });
   s.querySelector('.shr').addEventListener('click', async () => {
-    const url = location.origin + location.pathname + '#' + s.id;
+    const url = location.origin + location.pathname.replace(/[^/]*$/, '') + 'e/' + s.id + '/';
     const title = EPISODES[+s.dataset.i].title;
     if (navigator.share){ try { await navigator.share({title, url}); return; } catch(_){} }
     try { await navigator.clipboard.writeText(url); toast('Link copied'); } catch(_){ toast(url); }
